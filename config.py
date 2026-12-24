@@ -31,7 +31,7 @@ COHERENCES = (0.15, 0.30, 0.60, 1.00)
 
 # Patients and copies
 DEBUG_PATIENTS = range(100, 105)
-PILOT_PATIENTS = range(1000, 1016)
+PILOT_PATIENTS = range(1100, 1116)
 FINAL_PATIENTS = range(200, 230)
 COPIES = ("none", "sham_dots", "sham_flow", "dots", "flow", "dots_shared", "flow_shared")
 UNPRACTISED = ("ud", "rot")

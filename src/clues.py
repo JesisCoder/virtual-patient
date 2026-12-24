@@ -13,15 +13,16 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from config import COHERENCES, DOTS, FRAMES, PLACES, RADIUS, RESULTS, SETTLE, SPEED, TASKS
+from config import COHERENCES, DOTS, FRAMES, PLACES, RADIUS, RESULTS, SETTLE, SIZE, SPEED, TASKS
 from src.evaluate import new_readout
 from src.model import features, load_net, s1_response
 from src.stimuli import draw, make_clips
 
 N_FIT, N_TEST = 4000, 4000
 LIMIT = 3.5                                                # points from 50, more than 4 standard errors
-YY, XX = np.mgrid[-RADIUS:RADIUS, -RADIUS:RADIUS]
-INSIDE = XX ** 2 + YY ** 2 < RADIUS ** 2
+HALF = 20                                                  # half the side of the examined square, in pixels
+YY, XX = np.mgrid[-HALF:HALF, -HALF:HALF]
+INSIDE = XX ** 2 + YY ** 2 < (RADIUS + 2) ** 2
 CENTRE = XX ** 2 + YY ** 2 < RADIUS ** 2 / 2               # half of the area
 REGIONS = {"centre": CENTRE, "edge": INSIDE & ~CENTRE, "left": INSIDE & (XX < 0), "right": INSIDE & (XX > 0),
            "top": INSIDE & (YY < 0), "bottom": INSIDE & (YY > 0)}
@@ -37,22 +38,25 @@ def old_clips(n, place, task, coherence, rng):
     angle = np.where(signal, base + np.pi * y[:, None], rng.uniform(0, 2 * np.pi, (n, DOTS)))
     step = SPEED * np.stack([np.cos(angle), np.sin(angle)], -1)
     path = np.stack([(pos + step * t + RADIUS) % (2 * RADIUS) - RADIUS for t in range(FRAMES)], 1)
-    return draw(path, place, rng.choice([-1.0, 1.0], (n, DOTS))), y
+    clips = draw(path + 0.5, place, rng.choice([-1.0, 1.0], (n, DOTS)))
+    cx, cy = PLACES[place]
+    rows, cols = np.mgrid[:SIZE, :SIZE]
+    return clips * ((cols - cx) ** 2 + (rows - cy) ** 2 < RADIUS ** 2), y
 
 
 def lit_patches(maker, n, task, coherence, rng):
-    """Lit pixels around the trained place (n, 8, 36, 36) as 0 or 1, and labels. Made in parts to save memory."""
+    """Lit pixels around the trained place (n, 8, 40, 40) as 0 or 1, and labels. Made in parts to save memory."""
     cx, cy = PLACES["trained"]
     parts = [maker(500, "trained", task, coherence, rng) for _ in range(n // 500)]
-    lit = [x[:, :, cy - RADIUS:cy + RADIUS, cx - RADIUS:cx + RADIUS] != 0 for x, _ in parts]
+    lit = [x[:, :, cy - HALF:cy + HALF, cx - HALF:cx + HALF] != 0 for x, _ in parts]
     return np.concatenate(lit), np.concatenate([y for _, y in parts])
 
 
 def clue_tables(lit):
-    """Lit pixels (n, 8, 36, 36) -> {clue: (table (n, columns), kind of guesser)}."""
+    """Lit pixels (n, 8, 40, 40) -> {clue: (table (n, columns), kind of guesser)}."""
     count = lit.sum((2, 3)).astype(float)                                              # (n, 8)
     density = np.stack([lit[:, :, r].mean(2) for r in REGIONS.values()], 2)            # (n, 8, 6)
-    blocks = lit.reshape(len(lit), FRAMES, 9, 4, 9, 4).mean((3, 5)).reshape(len(lit), FRAMES, 81)
+    blocks = lit.reshape(len(lit), FRAMES, 10, 4, 10, 4).mean((3, 5)).reshape(len(lit), FRAMES, 100)
     tables = {"lit pixels, all frames": np.hstack([count, np.diff(count)]),
               "average picture": blocks.mean(1), "density, average of frames": density.mean(1), "density, last minus first": density[:, -1] - density[:, 0]}
     for t in range(FRAMES):

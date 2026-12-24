@@ -12,20 +12,26 @@ The dots in the reference code had two faults. I found them while testing, befor
 **The fix, for all four tasks**
 
 - Dots that follow the label take their direction from where they are now. In `rot` they move along true circles, because straight steps would drift outwards and look like expansion.
-- A dot that leaves the circle restarts at a random place inside it. The other dots keep one random direction.
+- Dots that do not follow the label keep one random direction.
 - Dots move for 400 steps before the first recorded frame, so that their spread has settled. A first version used 100 steps. It was replaced before any pilot or experiment used it.
 - A label 1 clip is a label 0 clip played backwards. Single frames then look the same for both labels.
 - All 40 dots are inside the circle. Before, some were hidden in the corners of the square.
+- The fix was made before any comparison of flow and dots with the new clips.
 
 **Tests for clues that are not motion.** `src/clues.py` tries to guess the label from lit pixels, single frames, the average picture and the density in six regions, always on clips not used for fitting. The limit is 50 ± 3.5 points, more than four standard errors, because there are hundreds of guesses. It was set before the test was run. With shuffled frames, the healthy network must score 45 to 55%.
 
 **Discarded pilots.** All pilots with the old dots (seeds 900 to 917 and a few earlier ones) are discarded. No pilots were run with fewer than 400 settling steps. Two debug patients (100 and 101) were used to try an early version of the fix, on the healthy side and on `flow` with `none`, `sham_flow` and `flow`. The main comparison was not looked at.
 
-**Open problem: the clue test failed.** At 100% coherence, the way the number of lit pixels changes from frame to frame gave the label away in `lr` (54.4%) and `ud` (54.2%), above my limit of 53.5%. All other clues passed. Dots leave gradually at the edge but restart all at once, and playing a clip backwards turns that order round. The pilots wait until this is solved.
+**A second version was needed.** In my first fix, every dot that left restarted at a random place, and dots were cut at the edge of the circle. The clue test then failed: at 100% coherence, the way the number of lit pixels changed over time gave the label away in `lr` (54.4%) and `ud` (54.2%), above my limit of 53.5%. Dots left gradually but came back all at once, and playing a clip backwards turned that order round. I changed the dots, not the limit:
+
+- Dots on straight lines re-enter at the other end of their own line and keep their direction. Only expanding dots restart at a random place.
+- Dots are drawn whole, centred on their position, and are not cut at the edge.
+
+The results of the version in use are in `results/clues.json`. Its largest value is just inside the limit. It comes from comparing where the density is in the first and the last frame, which is already a rough form of motion.
 
 ## New pilots
 
-- New pilot patients: seeds 1000 to 1015, never used before.
+- New pilot patients: seeds 1100 to 1115, never used before. Seed 1000 was used once to time the program with the first fix. That result was deleted without being looked at.
 - The rules for the pilots are in `config.py` and `src/pilot.py`, written before the pilots were run.
 - Check E: the dots coherence at which the healthy side does as well on `lr` as on `flow` at 60%. If `flow` at 60% is above 97.5% correct, percent correct cannot match the tasks. Then the ratio of the two 75% thresholds is used, rounded to 5%.
 - Number of patients: the smallest multiple of 10, and at least 30, that finds a true difference of 1.5 points in 80% of made-up studies.

@@ -43,16 +43,15 @@ def test_directions(task):
 
 @pytest.mark.parametrize("task", TASKS)
 def test_drawing(task):
-    """The lit pixels are exactly the 2 x 2 squares of the dots, cut by the circle."""
+    """The lit pixels are exactly the whole 2 x 2 squares of the dots."""
     path, _, _ = move_dots(20, task, 0.6, np.random.default_rng(13))
     clips = draw(path, "trained", np.ones((20, 40)))
     cx, cy = PLACES["trained"]
     for n in range(20):
         for t in range(8):
-            corners = np.round(path[n, t] + (cx, cy)).astype(int)
+            corners = np.round(path[n, t] - 0.5 + (cx, cy)).astype(int)
             squares = {(px + dx, py + dy) for px, py in corners.tolist() for dx in (0, 1) for dy in (0, 1)}
-            expected = {(px, py) for px, py in squares if (px - cx) ** 2 + (py - cy) ** 2 < RADIUS ** 2}
-            assert {(px, py) for py, px in np.argwhere(clips[n, t]).tolist()} == expected
+            assert {(px, py) for py, px in np.argwhere(clips[n, t]).tolist()} == squares
 
 
 @pytest.mark.parametrize("task", TASKS)
@@ -73,8 +72,10 @@ def test_static_pictures(task):
     clues = {"count": lambda x: x.sum((2, 3)), "first": lambda x: x[:, 0].reshape(len(x), -1),
              "last": lambda x: x[:, -1].reshape(len(x), -1), "average": lambda x: x.mean(1).reshape(len(x), -1)}
     for name, clue in clues.items():
-        guess = guessers()["linear"].fit(clue(fit).astype(np.float32), y_fit)
-        assert 45 <= 100 * guess.score(clue(test).astype(np.float32), y_test) <= 55, name
+        for kind, guess in guessers().items():
+            if kind == "linear" or name == "count":        # trees on whole pictures are part of src/clues.py
+                guess.fit(clue(fit).astype(np.float32), y_fit)
+                assert 45 <= 100 * guess.score(clue(test).astype(np.float32), y_test) <= 55, (name, kind)
 
 
 @pytest.mark.parametrize("task", TASKS)

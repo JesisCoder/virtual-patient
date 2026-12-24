@@ -1,0 +1,14 @@
+# Downloaded, large or personal: never committed
+external/
+logs/
+reference/
+.claude/
+STUDY_NOTES.md
+*.pt
+.venv/
+
+# Generated clutter
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.log

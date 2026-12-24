@@ -47,3 +47,11 @@ The results of the version in use are in `results/clues.json`. Its largest value
 - The stages `far` (gate 5), `pilot` and `hardness` are extra. They never run on final patients.
 - The conclusion says that a training beats its sham if the mean difference is above zero and Holm's p is below 0.05.
 - To save memory, clips are stored as small integers, the first network stage runs in groups of 10 clips, and `damage` holds one test at a time. The last change came after the plan, before any final patient was saved. Recomputed pilot and debug patients gave exactly the same numbers.
+
+## Added after the plan was fixed
+
+These notes were written while the final patients were running, and before any final result was looked at. The plan and the settings did not change.
+
+- **Another pilot must be disclosed.** A rough pilot with another corrected version of the dots (12 patients, seeds 930 to 941) had flow ahead by 3.7 points on the unpractised tasks (standard deviation 2.2, all 12 patients). With dots practised at 30% and flow at 15% coherence, flow still led in 4 of 4 patients, by 2.0 points. PLAN.md does not mention this pilot, and its sentence "I do not know which training was ahead" is true only for the pilots with seeds 1100 to 1115. No setting was chosen from it.
+- **Check E stays as planned.** That pilot matched the two tasks with dots at 30% and flow at 15%. My plan uses dots at 50% and flow at 60%, from the healthy-side pilot of the dots in this repository.
+- **One more limit.** Flow clips contain motion in every direction, while left/right clips contain two. If flow wins, the reason may be this variety and not complexity. Separating the two needs another experiment.

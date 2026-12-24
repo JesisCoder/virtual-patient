@@ -45,10 +45,10 @@ CHECKS = {                         # each changes one thing in the main comparis
     "check_noise": {"noise_level": 3.0},
     "check_patchy": {"patchy": True},
     "check_passes": {"passes": 16},
-    "check_coherence": {"dots_coherence": 0.30},
+    "check_coherence": {"dots_coherence": 0.50},
 }
 CHECK_NAMES = {"check_spared": "A: 30% spared", "check_noise": "B: noise at 3", "check_patchy": "C: survivors in islands",
-               "check_passes": "D: 16 passes", "check_coherence": "E: dots practised at 30% coherence"}
+               "check_passes": "D: 16 passes", "check_coherence": "E: dots practised at 50% coherence"}
 
 # Statistics
 FLIPS, RESAMPLES, ALPHA, STATS_SEED = 100_000, 10_000, 0.05, 0

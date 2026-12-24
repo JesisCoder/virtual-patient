@@ -37,10 +37,13 @@ The results of the version in use are in `results/clues.json`. Its largest value
 - Number of patients: the smallest multiple of 10, and at least 30, that finds a true difference of 1.5 points in 80% of made-up studies.
 - `src/pilot.py` uses only the spread of flow minus dots. It never computes or prints the average, so I do not know which training was ahead in the pilots.
 
-## Choices the brief left open
+**Results of the pilots.** Check E uses dots at 50% coherence instead of the 30% I had planned with the old dots. The standard deviation between patients was 1.81 points, so the number of final patients stays at 30. Both are in `results/pilot/summary.json`.
+
+## Choices my first design left open
 
 - The label pairs are right / left, down / up, expanding / contracting, clockwise / anticlockwise.
 - `damage` scores the healthy side with each damage map, because the readout there touches one column of the damaged half.
 - The average gain at living and dead places uses the 9 x 9 cells that the readout sees, averaged over channels.
 - The stages `far` (gate 5), `pilot` and `hardness` are extra. They never run on final patients.
 - The conclusion says that a training beats its sham if the mean difference is above zero and Holm's p is below 0.05.
+- Clips are stored as small integers and the first network stage runs in groups of 10 clips, to save memory. One recomputed pilot patient gave exactly the same numbers.

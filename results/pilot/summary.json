@@ -59,5 +59,13 @@
   ]
  },
  "check_e_coherence": 0.5,
- "check_e_rule": "same ratio of 75% thresholds"
+ "check_e_rule": "same ratio of 75% thresholds",
+ "spread": 1.81,
+ "patients_needed": 30,
+ "power": {
+  "30": {
+   "1.5": 0.9915,
+   "2.5": 1.0
+  }
+ }
 }

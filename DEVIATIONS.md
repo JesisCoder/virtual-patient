@@ -55,3 +55,10 @@ These notes were written while the final patients were running, and before any f
 - **One more trial to disclose.** In an earlier trial with separate reference code, seen before the final run (12 patients, seeds 930 to 941, another corrected version of the dots), flow was ahead by 3.7 points on the unpractised tasks (standard deviation 2.2, all 12 patients). With dots practised at 30% and flow at 15% coherence, flow still led in 4 of 4 patients, by 2.0 points. PLAN.md does not mention this trial, and its sentence "I do not know which training was ahead" is true only for the pilots with seeds 1100 to 1115. No setting in the plan was chosen from it.
 - **Check E stays as planned.** That trial matched the two tasks with dots at 30% and flow at 15%. My plan uses dots at 50% and flow at 60%, from the healthy-side pilot of the dots in this repository.
 - **One more limit.** Flow clips contain motion in every direction, while left/right clips contain two. If flow wins, the reason may be this variety and not complexity. Separating the two needs another experiment.
+
+## After the final run
+
+- All 30 patients finished every stage. The run stopped and was resumed, and finished patients were skipped. The settings, the seeds and the rules did not change after the plan was committed.
+- `src.conclude` was applied once. It gave row 1 of the table in PLAN.md: a consistent difference that is too small to matter by my limit, with dots slightly ahead.
+- **The direction differs from the earlier trial.** The trial with seeds 930 to 941 had flow ahead by 3.7 points. It used other code and another corrected version of the dots. I have not tested which detail explains the change.
+- `src/tables.py` and `tests/test_readme.py` were added after the run. They only copy saved results into the README and check them.

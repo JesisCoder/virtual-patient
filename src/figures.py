@@ -81,8 +81,8 @@ def main_figure(result):
     guessing(ax)
     ax.set_xticks(range(5), [NAME[k] for k in copies])
     ax.set(xlim=(-0.3, 4.65), ylabel="Percent correct, average of the two tasks",
-           title=f"Motion tasks that nobody practised (up/down and rotation)\nflow minus dots: {m['mean']:+.1f} points, "
-                 f"95% interval {m['ci95'][0]:+.1f} to {m['ci95'][1]:+.1f}, {m['patients']} virtual patients")
+           title=f"Motion tasks that nobody practised (up/down and rotation)\nflow minus dots: {m['mean']:+.2f} points, "
+                 f"95% interval {m['ci95'][0]:+.2f} to {m['ci95'][1]:+.2f}, {m['patients']} virtual patients")
     finish(fig, "figure2_main")
 
 

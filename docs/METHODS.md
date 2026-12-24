@@ -60,6 +60,7 @@ python -m src.gates
 python -m src.run --stage all --patients FIRST-LAST
 python -m src.conclude
 python -m src.figures
+python -m src.tables
 ```
 
 `FIRST-LAST` are the final patients in PLAN.md. A run that stops can be started again with the same command.

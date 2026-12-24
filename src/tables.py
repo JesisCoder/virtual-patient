@@ -15,7 +15,7 @@ def load_result():
 
 def change(stat):
     """Mean difference and its 95% interval as two table cells."""
-    return f"{stat['mean']:+.1f} | {stat['ci95'][0]:+.1f} to {stat['ci95'][1]:+.1f}"
+    return f"{stat['mean']:+.2f} | {stat['ci95'][0]:+.2f} to {stat['ci95'][1]:+.2f}"
 
 
 def p_text(p):

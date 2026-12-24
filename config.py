@@ -9,6 +9,7 @@ NETWORK = ROOT / "external" / "stsbench" / "encoding"      # holds baselines/dor
 # Clips
 SIZE, FRAMES = 112, 8              # pixels, frames
 DOTS, SPEED, RADIUS = 40, 2.0, 18  # dots per clip, pixels per frame, circle radius in pixels
+SETTLE = 400                       # frames the dots move before the first recorded frame
 PIXELS_PER_DEGREE = 3.6            # 18 pixels stand for 5 degrees (Awada 2022)
 TASKS = ("lr", "ud", "flow", "rot")
 PLACES = {"healthy": (30, 24), "healthy_far": (30, 88),    # (x, y) centre in pixels
@@ -30,6 +31,7 @@ COHERENCES = (0.15, 0.30, 0.60, 1.00)
 
 # Patients and copies
 DEBUG_PATIENTS = range(100, 105)
+PILOT_PATIENTS = range(1000, 1016)
 FINAL_PATIENTS = range(200, 230)
 COPIES = ("none", "sham_dots", "sham_flow", "dots", "flow", "dots_shared", "flow_shared")
 UNPRACTISED = ("ud", "rot")
@@ -52,5 +54,10 @@ CHECK_NAMES = {"check_spared": "A: 30% spared", "check_noise": "B: noise at 3", 
 FLIPS, RESAMPLES, ALPHA, STATS_SEED = 100_000, 10_000, 0.05, 0
 EQUAL_SHARE = 0.10                 # "practically equal" limit, as a share of the room for recovery
 CHECKS_NEEDED = 4
+
+# Pilot rules, fixed before the pilots were run
+HARDNESS_COHERENCES = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.80, 1.00)
+CEILING = 97.5                     # above this, percent correct cannot be used to match two tasks
+TARGET_DIFFERENCE, TARGET_POWER, FEWEST_PATIENTS = 1.5, 0.80, 30
 
 THREADS = 4

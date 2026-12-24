@@ -10,16 +10,19 @@ import tempfile
 import warnings
 from pathlib import Path
 
+import numpy as np
 import torch
 
 import config as c
-from src.evaluate import before_and_after, make_test, score
-from src.model import load_net, start_patient
+from src.evaluate import before_and_after, clip_features, make_test, new_readout, score
+from src.model import load_net, s1_response, start_patient
+from src.stimuli import make_clips
 from src.train import train_all
 
 FULL = {"n_train": c.TRAIN_CLIPS, "n_fit": c.FIT_CLIPS, "n_test": c.TEST_CLIPS, "passes": c.PASSES}
 QUICK = {"n_train": 60, "n_fit": 40, "n_test": 80, "passes": 1}
-STAGES = ("damage", "main", "spread", *c.CHECKS)           # "far" is an extra stage for gate 5 only
+STAGES = ("damage", "main", "spread", *c.CHECKS)
+EXTRA = ("far", "pilot", "hardness")                       # gate 5 and the two pilots, never part of "all"
 
 
 def score_copies(net, seed, place, task, mask, noise, gains, sizes):
@@ -82,6 +85,22 @@ def run_check(net, seed, sizes, spared=c.SPARED, noise_level=c.NOISE, patchy=Fal
     return {"trained": {t: score_copies(net, seed, "trained", t, mask, noise, gains, sizes) for t in c.UNPRACTISED}}
 
 
+def run_hardness(net, seed, sizes):
+    """Pilot: percent correct of the healthy side on `lr` and `flow` at many coherences."""
+    mask, noise = start_patient(net, seed)
+    out = {}
+    for task in c.PRACTISED.values():
+        rng = np.random.default_rng([seed, 4, c.TASKS.index(task)])
+        fit, y_fit = make_clips(sizes["n_fit"], "healthy", task, c.FIT_COHERENCE, rng)
+        n = sizes["n_test"] // 4                           # clips per coherence
+        test, y = make_clips(n * len(c.HARDNESS_COHERENCES), "healthy", task, np.repeat(c.HARDNESS_COHERENCES, n), rng)
+        pack = (s1_response(net, fit, "healthy"), y_fit, s1_response(net, test, "healthy"), y)
+        f_fit, f_test = clip_features(net, pack, seed, "healthy", mask, noise)
+        right = new_readout().fit(f_fit, y_fit).predict(f_test) == y
+        out[task] = (100 * right.reshape(-1, n).mean(1)).tolist()
+    return {"hardness": out}
+
+
 def run_patient(net, stage, seed, sizes):
     """One patient in one stage -> one dictionary."""
     if stage == "damage":
@@ -92,8 +111,10 @@ def run_patient(net, stage, seed, sizes):
         row = run_places(net, seed, sizes, c.SPREAD_PLACES, ("none", "dots", "flow", "dots_shared", "flow_shared"))
     elif stage == "far":
         row = run_places(net, seed, sizes, ("far",), ("none", "dots", "flow"))
-    else:
-        row = run_check(net, seed, sizes, **c.CHECKS[stage])
+    elif stage == "hardness":
+        row = run_hardness(net, seed, sizes)
+    else:                                                  # "pilot" is the main comparison with nothing changed
+        row = run_check(net, seed, sizes, **c.CHECKS.get(stage, {}))
     return {"seed": seed, "stage": stage, **row}
 
 
@@ -135,7 +156,7 @@ def seed_list(text):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True, choices=("all", "far", *STAGES))
+    ap.add_argument("--stage", required=True, choices=("all", *EXTRA, *STAGES))
     ap.add_argument("--patients", default="100-104", type=seed_list)
     ap.add_argument("--out", default=str(c.RESULTS))
     ap.add_argument("--threads", type=int, default=c.THREADS)

@@ -19,7 +19,7 @@ def net():
 
 def full_s1(net, clips):
     """The slow way: three equal colour channels through the whole s1 -> (n, 64, 8, 28, 28)."""
-    x = torch.from_numpy(clips)[:, None].repeat(1, 3, 1, 1, 1)
+    x = torch.from_numpy(clips).float()[:, None].repeat(1, 3, 1, 1, 1)
     with torch.no_grad():
         return net.s1(x)
 

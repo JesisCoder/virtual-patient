@@ -81,7 +81,7 @@ def draw(path, place, colour):
     Each dot is a whole 2 x 2 square centred on its position. Nothing is cut at the edge of the circle.
     """
     n, frames, dots, _ = path.shape
-    clips = np.zeros((n, frames, SIZE, SIZE), np.float32)
+    clips = np.zeros((n, frames, SIZE, SIZE), np.int8)      # small numbers save memory
     which = np.repeat(np.arange(n), dots)
     for t in range(frames):
         ix, iy = (np.round(path[:, t, :, k] - 0.5 + c).astype(int).ravel() for k, c in enumerate(PLACES[place]))

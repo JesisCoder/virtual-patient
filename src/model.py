@@ -41,8 +41,8 @@ def s1_response(net, clips, place):
     conv = net.s1.conv1
     weight = conv.weight.sum(1, keepdim=True)              # the three colour channels are identical
     out = []
-    for i in range(0, len(clips), 50):
-        x = torch.from_numpy(clips[i:i + 50, :, 4 * A:4 * B, 4 * C:4 * D].copy())[:, None]
+    for i in range(0, len(clips), 10):                      # small groups save memory
+        x = torch.from_numpy(clips[i:i + 10, :, 4 * A:4 * B, 4 * C:4 * D].astype(np.float32))[:, None]
         x = F.conv3d(x, weight, stride=conv.stride, padding=conv.padding)
         x = net.s1.pool_layer(net.s1.relu(net.s1.bn1(x)))
         out.append(x[..., a - A:b - A, c - C:d - C].clone())

@@ -40,13 +40,13 @@ def s1_response(net, clips, place):
     A, B, C, D = max(a - 2, 0), min(b + 2, GRID), max(c - 2, 0), min(d + 2, GRID)
     conv = net.s1.conv1
     weight = conv.weight.sum(1, keepdim=True)              # the three colour channels are identical
-    out = []
+    out = torch.empty(len(clips), len(weight), clips.shape[1], b - a, d - c)      # filled in place to save memory
     for i in range(0, len(clips), 10):                      # small groups save memory
         x = torch.from_numpy(clips[i:i + 10, :, 4 * A:4 * B, 4 * C:4 * D].astype(np.float32))[:, None]
         x = F.conv3d(x, weight, stride=conv.stride, padding=conv.padding)
         x = net.s1.pool_layer(net.s1.relu(net.s1.bn1(x)))
-        out.append(x[..., a - A:b - A, c - C:d - C].clone())
-    return torch.cat(out)                                  # (n, 64, 8, cells, cells)
+        out[i:i + 10] = x[..., a - A:b - A, c - C:d - C]
+    return out                                             # (n, 64, 8, cells, cells)
 
 
 def make_mask(spared, gen, patchy=False):

@@ -46,12 +46,16 @@ def window_gains(gains, mask):
 
 def run_damage(net, seed, sizes):
     """Before, after and healthy scores on `lr` for each share of spared places."""
-    tests = [make_test(net, seed, place, "lr", sizes["n_fit"], sizes["n_test"]) for place in ("healthy", "trained")]
-    levels = {}
-    for spared in c.DAMAGE_LEVELS:
-        mask, noise = start_patient(net, seed, spared)
-        levels[str(spared)] = before_and_after(net, *tests, seed, mask, noise)
-    return {"levels": levels}
+    patients = {spared: start_patient(net, seed, spared) for spared in c.DAMAGE_LEVELS}
+    sides = []
+    for place in ("healthy", "trained"):                   # one test in memory at a time
+        test = make_test(net, seed, place, "lr", sizes["n_fit"], sizes["n_test"])
+        sides.append({})
+        for spared, (mask, noise) in patients.items():
+            f_fit, f_test = clip_features(net, test, seed, place, mask, noise)
+            sides[-1][spared] = (f_fit, test[1], f_test, test[3])
+        del test
+    return {"levels": {str(spared): before_and_after(sides[0][spared], sides[1][spared]) for spared in patients}}
 
 
 def run_main(net, seed, sizes):

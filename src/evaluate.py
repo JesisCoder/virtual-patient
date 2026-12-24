@@ -44,12 +44,12 @@ def score(net, test, seed, place, mask, noise, gain=None):
     return percent_correct(new_readout().fit(f_fit, test[1]), f_test, test[3])
 
 
-def before_and_after(net, healthy_test, trained_test, seed, mask, noise):
-    """The healthy side's readout used at the trained place (before), and a new readout fitted there (after)."""
-    h_fit, h_test = clip_features(net, healthy_test, seed, "healthy", mask, noise)
-    t_fit, t_test = clip_features(net, trained_test, seed, "trained", mask, noise)
-    old = new_readout().fit(h_fit, healthy_test[1])
-    new = new_readout().fit(t_fit, trained_test[1])
-    return {"before": percent_correct(old, t_test, trained_test[3]),
-            "after": percent_correct(new, t_test, trained_test[3]),
-            "healthy": percent_correct(old, h_test, healthy_test[3])}
+def before_and_after(healthy, trained):
+    """The healthy side's readout used at the trained place (before), and a new readout fitted there (after).
+
+    Both inputs are (fitting features, their labels, test features, their labels).
+    """
+    old, new = (new_readout().fit(side[0], side[1]) for side in (healthy, trained))
+    return {"before": percent_correct(old, trained[2], trained[3]),
+            "after": percent_correct(new, trained[2], trained[3]),
+            "healthy": percent_correct(old, healthy[2], healthy[3])}

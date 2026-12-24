@@ -46,4 +46,4 @@ The results of the version in use are in `results/clues.json`. Its largest value
 - The average gain at living and dead places uses the 9 x 9 cells that the readout sees, averaged over channels.
 - The stages `far` (gate 5), `pilot` and `hardness` are extra. They never run on final patients.
 - The conclusion says that a training beats its sham if the mean difference is above zero and Holm's p is below 0.05.
-- Clips are stored as small integers and the first network stage runs in groups of 10 clips, to save memory. One recomputed pilot patient gave exactly the same numbers.
+- To save memory, clips are stored as small integers, the first network stage runs in groups of 10 clips, and `damage` holds one test at a time. The last change came after the plan, before any final patient was saved. Recomputed pilot and debug patients gave exactly the same numbers.
